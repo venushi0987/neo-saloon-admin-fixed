@@ -1,12 +1,16 @@
 
 "use client";
 
+import AltNamesField from "@/components/alt-names-field";
+import MultipleMediaInput from "@/components/multiple-media-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import api from "@/lib/api";
+import { uploadMultipleMedia } from "@/lib/uploadMultipleMedia";
+import { MediaInput } from "@/types/media-type";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -17,7 +21,7 @@ export default function AddProductPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [sku, setSKU] = useState("");
     const [name, setName] = useState("");
-    const [altNames, setAltNames] = useState([]);
+    const [altNames, setAltNames] = useState<string[]>([]);
     const [description, setDescription] = useState("");
     const [stock, setStock] = useState("0");
     const [status, setStatus] = useState("ACTIVE");
@@ -25,16 +29,7 @@ export default function AddProductPage() {
     const [compareAtPrice, setCompareAtPrice] = useState("0");
     const [brand, setBrand] = useState("");
     const [model, setModel] = useState("");    
-    const [media, setMedia] = useState([
-        {
-            url: "https://example.com/images/s26-ultra-front.jpg",
-            type: "IMAGE",
-        },
-        {
-            url: "https://example.com/videos/s26-ultra-demo.mp4",
-            type: "VIDEO",
-        },
-    ]);
+    const [media, setMedia] = useState<MediaInput[]>([]);
 
     async function addProduct() {
 
@@ -47,6 +42,8 @@ export default function AddProductPage() {
             const priceInNumber = parseFloat(price)
             const compareAtPriceInNumber = parseFloat(compareAtPrice)
 
+            const mediaIds = await uploadMultipleMedia(media)
+
             const productData = {
                 sku : sku,
                 name : name,
@@ -58,7 +55,7 @@ export default function AddProductPage() {
                 compareAtPrice : compareAtPriceInNumber,
                 brand : brand,
                 model : model,
-                media : media
+                mediaIds : mediaIds
             }
 
             await api.post("/api/products", productData)
@@ -178,9 +175,23 @@ export default function AddProductPage() {
                                 className="min-h-[120px] resize-y"
                             />
                         </div>
+                        <div className="flex flex-col gap-2 sm:col-span-2 ">
+                            <Label htmlFor="altNames">Alternative Names</Label>
+                            <AltNamesField 
+                                className="h-10 resize-y"
+                                altNames={altNames}
+                                setAltNames={setAltNames}
+                            />
+                        </div>
+
+                        <div>
+
+                        </div>
 
                     </div>
                 </section>
+
+                
 
                 {/* Inventory & Pricing */}
                 <section className="rounded-xl border bg-background p-4 sm:p-6">
@@ -252,7 +263,28 @@ export default function AddProductPage() {
 
                     </div>
                 </section>
+                <section className="rounded-xl border bg-background p-4 sm:p-6">
 
+                    <div className="mb-6 space-y-1">
+                        <h2 className="text-lg font-semibold">
+                            Images And Videos
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                            Add product related images and videos.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="brand">Upload Images And Videos</Label>
+                            <MultipleMediaInput files={media} setFiles={setMedia} />                            
+                        </div>
+
+                        
+
+                    </div>
+                </section>
                 {/* Product Details */}
                 <section className="rounded-xl border bg-background p-4 sm:p-6">
 
